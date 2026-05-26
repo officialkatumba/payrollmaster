@@ -6,7 +6,7 @@
   <title>Admin Dashboard | KATUMBAPAY</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/public/css/main.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
@@ -309,6 +309,18 @@
   </footer>
 
   <script>
+    const noticeMessages = {
+      "login": ["success", "Welcome back", "You are now signed in to the admin dashboard."],
+      "stats-updated": ["success", "Counters updated", "The public proof counters were saved."],
+      "campaign-created": ["success", "Advert saved", "The advert placement was saved successfully."],
+      "payroll-cleared": ["success", "Payroll record cleared", "The selected payroll run was removed from storage."]
+    };
+    const activeNotice = noticeMessages["<%= notice %>"];
+
+    if (activeNotice) {
+      Swal.fire({ icon: activeNotice[0], title: activeNotice[1], text: activeNotice[2], timer: 1700, showConfirmButton: false });
+    }
+
     document.querySelectorAll(".copy-button").forEach((button) => {
       button.addEventListener("click", async () => {
         const link = `${window.location.origin}/advertiser/stats/${button.dataset.id}`;

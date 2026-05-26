@@ -6,7 +6,7 @@
   <title><%= companyName %> Payroll Results | <%= payrollPeriod %></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/public/css/main.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
@@ -42,7 +42,10 @@
         <div>
           <p class="eyebrow">Processed Payroll Workspace</p>
           <h1><%= companyName %> Payroll Results for <%= payrollPeriod %></h1>
-          <span class="employee-count-pill"><%= employeeLabel %></span>
+          <div class="result-header-actions">
+            <span class="employee-count-pill"><%= employeeLabel %></span>
+            <a class="schedule-download-link" href="/payroll/schedule/<%= payrollId %>">Download Payroll Schedule</a>
+          </div>
         </div>
       </header>
 

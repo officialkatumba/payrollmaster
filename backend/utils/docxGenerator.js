@@ -13,29 +13,29 @@ const {
 } = require("docx");
 
 const C = {
-  headerDark: "0F0A2E",
-  headerSoft: "818CF8",
-  contactTint: "A5B4FC",
-  infoBg: "EEF2FF",
-  infoLabel: "6366F1",
-  infoValue: "1E1B4B",
-  earnHeadBg: "D1FAE5",
-  earnHeadTxt: "064E3B",
-  earnStripe: "ECFDF5",
-  earnAccent: "059669",
-  earnTotal: "047857",
+  headerDark: "43192D",
+  headerSoft: "FED7AA",
+  contactTint: "FFEDD5",
+  infoBg: "FFF7ED",
+  infoLabel: "EA580C",
+  infoValue: "43192D",
+  earnHeadBg: "FFEDD5",
+  earnHeadTxt: "9A3412",
+  earnStripe: "FFF7ED",
+  earnAccent: "F97316",
+  earnTotal: "C2410C",
   dedHeadBg: "FFE4E6",
-  dedHeadTxt: "4C0519",
+  dedHeadTxt: "9F1239",
   dedStripe: "FFF1F2",
-  dedAccent: "E11D48",
+  dedAccent: "FB7185",
   dedTotal: "BE123C",
-  netBg: "059669",
-  netLabel: "A7F3D0",
+  netBg: "EA580C",
+  netLabel: "FED7AA",
   netValue: "FFFFFF",
-  text: "1E293B",
-  textMuted: "64748B",
-  borderLight: "E2E8F0",
-  bgSubtle: "F8FAFC",
+  text: "2F1F18",
+  textMuted: "7C6255",
+  borderLight: "F1D8C7",
+  bgSubtle: "FFF7ED",
   white: "FFFFFF"
 };
 
@@ -45,7 +45,7 @@ const PAGE = {
   margin: 620
 };
 
-const FONT = "Segoe UI";
+const FONT = "Aptos";
 
 function cleanText(value) {
   if (!value) return "";
@@ -69,6 +69,11 @@ function lightBorders() {
   return { top: b, bottom: b, left: b, right: b };
 }
 
+function softPanelBorders(color = C.borderLight) {
+  const b = thinBorder(color);
+  return { top: b, bottom: b, left: b, right: b };
+}
+
 function pad(vertical = 90) {
   return { top: vertical, bottom: vertical, left: 140, right: 140 };
 }
@@ -88,7 +93,7 @@ function txt(text, opts = {}) {
   });
 }
 
-function buildHeader(company) {
+function buildHeader(company, documentTitle = "P  A  Y  S  L  I  P") {
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
     rows: [
@@ -97,7 +102,7 @@ function buildHeader(company) {
           new TableCell({
             borders: noBorders(),
             shading: { type: ShadingType.CLEAR, fill: C.headerDark },
-            margins: { top: 180, bottom: 160, left: 200, right: 200 },
+            margins: { top: 220, bottom: 190, left: 220, right: 220 },
             children: [
               new Paragraph({
                 alignment: AlignmentType.CENTER,
@@ -107,12 +112,7 @@ function buildHeader(company) {
               new Paragraph({
                 alignment: AlignmentType.CENTER,
                 spacing: { after: 50 },
-                children: [txt("------------------------------", { size: 8, color: C.headerSoft })]
-              }),
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                spacing: { after: 50 },
-                children: [txt("P  A  Y  S  L  I  P", { bold: true, size: 16, color: C.headerSoft })]
+                children: [txt(documentTitle, { bold: true, size: 18, color: C.white })]
               }),
               new Paragraph({
                 alignment: AlignmentType.CENTER,
@@ -147,14 +147,14 @@ function buildEmployeeInfo(employee) {
         children: [
           new TableCell({
             width: { size: 38, type: WidthType.PERCENTAGE },
-            borders: lightBorders(),
+            borders: softPanelBorders(),
             shading: { type: ShadingType.CLEAR, fill: C.infoBg },
             margins: pad(60),
             children: [new Paragraph({ children: [txt(field[0], { bold: true, size: 14, color: C.infoLabel })] })]
           }),
           new TableCell({
             width: { size: 62, type: WidthType.PERCENTAGE },
-            borders: lightBorders(),
+            borders: softPanelBorders(),
             shading: { type: ShadingType.CLEAR, fill: idx % 2 === 0 ? C.white : C.bgSubtle },
             margins: pad(60),
             children: [new Paragraph({ children: [txt(field[1], { bold: true, size: 15, color: C.infoValue })] })]
@@ -182,14 +182,14 @@ function buildSection(title, items, totalValue, theme) {
       children: [
         new TableCell({
           width: { size: 58, type: WidthType.PERCENTAGE },
-          borders: lightBorders(),
+          borders: softPanelBorders(),
           shading: idx % 2 !== 0 ? { type: ShadingType.CLEAR, fill: theme.stripe } : undefined,
           margins: pad(50),
           children: [new Paragraph({ children: [txt(item.label, { size: 14, color: C.text })] })]
         }),
         new TableCell({
           width: { size: 42, type: WidthType.PERCENTAGE },
-          borders: lightBorders(),
+          borders: softPanelBorders(),
           shading: idx % 2 !== 0 ? { type: ShadingType.CLEAR, fill: theme.stripe } : undefined,
           margins: pad(50),
           children: [
@@ -275,8 +275,94 @@ function buildFooter() {
   });
 }
 
+function scheduleCell(textValue, opts = {}) {
+  return new TableCell({
+    borders: softPanelBorders(opts.border || C.borderLight),
+    shading: opts.fill ? { type: ShadingType.CLEAR, fill: opts.fill } : undefined,
+    margins: pad(opts.pad || 55),
+    children: [
+      new Paragraph({
+        alignment: opts.align || AlignmentType.LEFT,
+        children: [txt(textValue, { bold: opts.bold, size: opts.size || 13, color: opts.color || C.text })]
+      })
+    ]
+  });
+}
+
+function buildScheduleSummary(company, employees) {
+  const totalGross = employees.reduce((sum, employee) => sum + Number(employee.taxableGross || 0), 0);
+  const totalDeductions = employees.reduce((sum, employee) => sum + Number(employee.totalDeductions || 0), 0);
+  const totalNet = employees.reduce((sum, employee) => sum + Number(employee.netSalary || 0), 0);
+
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [
+      new TableRow({
+        children: [
+          scheduleCell("Employees", { fill: C.infoBg, bold: true, color: C.infoLabel }),
+          scheduleCell(String(employees.length), { fill: C.white, bold: true, align: AlignmentType.RIGHT }),
+          scheduleCell("Payment Method", { fill: C.infoBg, bold: true, color: C.infoLabel }),
+          scheduleCell(company.paymentMethod || "Bank Transfer", { fill: C.white, bold: true, align: AlignmentType.RIGHT })
+        ]
+      }),
+      new TableRow({
+        children: [
+          scheduleCell("Total Gross", { fill: C.earnHeadBg, bold: true, color: C.earnTotal }),
+          scheduleCell(zmw(totalGross), { fill: C.white, bold: true, align: AlignmentType.RIGHT }),
+          scheduleCell("Total Deductions", { fill: C.dedHeadBg, bold: true, color: C.dedTotal }),
+          scheduleCell(zmw(totalDeductions), { fill: C.white, bold: true, align: AlignmentType.RIGHT })
+        ]
+      }),
+      new TableRow({
+        children: [
+          scheduleCell("Net Payroll Payable", { fill: C.netBg, bold: true, color: C.netValue }),
+          scheduleCell(zmw(totalNet), { fill: C.netBg, bold: true, color: C.netValue, align: AlignmentType.RIGHT }),
+          scheduleCell("Prepared For", { fill: "FFF7ED", bold: true, color: C.infoLabel }),
+          scheduleCell(cleanText(company.name), { fill: "FFF7ED", bold: true, align: AlignmentType.RIGHT })
+        ]
+      })
+    ]
+  });
+}
+
+function buildScheduleTable(employees) {
+  const rows = [
+    new TableRow({
+      children: [
+        scheduleCell("#", { fill: C.headerDark, bold: true, color: C.white }),
+        scheduleCell("Employee", { fill: C.headerDark, bold: true, color: C.white }),
+        scheduleCell("NRC", { fill: C.headerDark, bold: true, color: C.white }),
+        scheduleCell("Gross", { fill: C.headerDark, bold: true, color: C.white, align: AlignmentType.RIGHT }),
+        scheduleCell("Deductions", { fill: C.headerDark, bold: true, color: C.white, align: AlignmentType.RIGHT }),
+        scheduleCell("Net Pay", { fill: C.headerDark, bold: true, color: C.white, align: AlignmentType.RIGHT })
+      ]
+    })
+  ];
+
+  employees.forEach((employee, index) => {
+    const fill = index % 2 === 0 ? C.white : C.bgSubtle;
+    rows.push(
+      new TableRow({
+        children: [
+          scheduleCell(String(index + 1), { fill }),
+          scheduleCell(employee.employeeName, { fill, bold: true }),
+          scheduleCell(employee.nrcNumber, { fill }),
+          scheduleCell(zmw(employee.taxableGross), { fill, align: AlignmentType.RIGHT }),
+          scheduleCell(zmw(employee.totalDeductions), { fill, align: AlignmentType.RIGHT }),
+          scheduleCell(zmw(employee.netSalary), { fill, bold: true, color: C.earnTotal, align: AlignmentType.RIGHT })
+        ]
+      })
+    );
+  });
+
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows
+  });
+}
+
 async function generateA5PayslipBuffer(company, employee) {
-  const earnings = [{ label: "Base Salary", value: employee.baseSalary }, ...employee.allowances];
+  const earnings = [{ label: "Basic Pay", value: employee.baseSalary }, ...employee.allowances];
   const totalEarnings = earnings.reduce((sum, item) => sum + Number(item.value || 0), 0);
   const deductions = [
     { label: "ZRA PAYE", value: employee.zra },
@@ -327,4 +413,35 @@ async function generateA5PayslipBuffer(company, employee) {
   return Packer.toBuffer(doc);
 }
 
-module.exports = { cleanText, generateA5PayslipBuffer };
+async function generatePayrollScheduleBuffer(company, employees) {
+  const period = employees[0]?.payrollPeriod || "Current Period";
+  const children = [
+    buildHeader(company, "P A Y R O L L   S C H E D U L E"),
+    spacer(140),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { after: 160 },
+      children: [txt(`PAYROLL PAYMENT SCHEDULE - ${period}`, { bold: true, size: 20, color: C.headerDark })]
+    }),
+    buildScheduleSummary(company, employees),
+    spacer(150),
+    buildScheduleTable(employees),
+    buildFooter()
+  ];
+  const doc = new Document({
+    sections: [
+      {
+        properties: {
+          page: {
+            margin: { top: 620, right: 620, bottom: 620, left: 620 }
+          }
+        },
+        children
+      }
+    ]
+  });
+
+  return Packer.toBuffer(doc);
+}
+
+module.exports = { cleanText, generateA5PayslipBuffer, generatePayrollScheduleBuffer };

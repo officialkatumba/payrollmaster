@@ -10,7 +10,7 @@ function showLogin(req, res) {
     return;
   }
 
-  res.render("admin/login", { error: null });
+  res.render("admin/login", { error: null, notice: req.query.notice || "" });
 }
 
 function login(passport) {
@@ -41,7 +41,7 @@ function login(passport) {
             targetId: user._id,
             summary: `${user.name} signed in.`
           });
-          res.redirect("/admin/dashboard");
+          res.redirect("/admin/dashboard?notice=login");
         } catch (auditError) {
           next(auditError);
         }
@@ -81,7 +81,7 @@ function logout(req, res, next) {
         return;
       }
 
-      res.redirect("/admin/login");
+      res.redirect("/admin/login?notice=logout");
     });
   });
 }
@@ -127,7 +127,8 @@ async function dashboard(req, res, next) {
       processedRuns,
       sponsorCompletes,
       sponsorStarts,
-      stats
+      stats,
+      notice: req.query.notice || ""
     });
   } catch (error) {
     next(error);
@@ -170,7 +171,7 @@ async function updateStats(req, res, next) {
         }
       }
     });
-    res.redirect("/admin/dashboard");
+    res.redirect("/admin/dashboard?notice=stats-updated");
   } catch (error) {
     next(error);
   }
@@ -220,7 +221,7 @@ async function createCampaign(req, res, next) {
       summary: `Created ${placement.replaceAll("_", " ")} advert for ${campaign.clientName}.`,
       metadata: { duration: campaign.duration, placement, mediaType, videoUrl: campaign.videoUrl, startsAt, endsAt }
     });
-    res.redirect("/admin/dashboard");
+    res.redirect("/admin/dashboard?notice=campaign-created");
   } catch (error) {
     next(error);
   }
@@ -240,7 +241,7 @@ async function deleteProcessedPayroll(req, res, next) {
         totalEmployees: payroll?.totalEmployees
       }
     });
-    res.redirect("/admin/dashboard");
+    res.redirect("/admin/dashboard?notice=payroll-cleared");
   } catch (error) {
     next(error);
   }

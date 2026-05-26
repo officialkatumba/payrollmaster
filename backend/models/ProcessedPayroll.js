@@ -11,7 +11,8 @@ const processedPayrollSchema = new mongoose.Schema(
       name: String,
       address: String,
       email: String,
-      phone: String
+      phone: String,
+      paymentMethod: String
     },
     totalEmployees: {
       type: Number,

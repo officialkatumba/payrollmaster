@@ -14,6 +14,8 @@ const prevPage = document.getElementById("prevPage");
 const nextPage = document.getElementById("nextPage");
 const pageStatus = document.getElementById("pageStatus");
 const sponsorCards = document.querySelectorAll("[data-sponsor-card]");
+const paymentMethod = document.getElementById("paymentMethod");
+const templateDownloadLink = document.getElementById("templateDownloadLink");
 
 let impressionTracked = false;
 let completionTracked = false;
@@ -23,6 +25,13 @@ let currentTotalPages = 1;
 let sponsorTimer = null;
 let activeSponsors = [];
 let activeSponsorIndex = 0;
+
+function updateTemplateDownloadLink() {
+  if (!templateDownloadLink) return;
+
+  const method = paymentMethod?.value || "Bank Transfer";
+  templateDownloadLink.href = `/payroll/template?paymentMethod=${encodeURIComponent(method)}`;
+}
 
 async function postTracking(type, campaignId) {
   if (!campaignId) return;
@@ -351,7 +360,7 @@ async function downloadPayslip(button) {
     const safePeriod = decodeURIComponent(button.dataset.period).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
 
     link.href = url;
-    link.download = `${safeName}-${safePeriod}-KATUMBAPAY-Payslip.docx`;
+    link.download = `${safeName}-${safePeriod}-Payslip.docx`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -369,6 +378,7 @@ async function downloadPayslip(button) {
 async function processFile(file) {
   const formData = new FormData();
   formData.append("payrollFile", file);
+  formData.append("paymentMethod", paymentMethod?.value || "Bank Transfer");
   showProcessingShell();
 
   const adPromise = fetch("/api/ads/next").then((response) => response.json());
@@ -415,6 +425,11 @@ if (fileInput) {
       fileInput.value = "";
     }
   });
+}
+
+if (paymentMethod) {
+  updateTemplateDownloadLink();
+  paymentMethod.addEventListener("change", updateTemplateDownloadLink);
 }
 
 if (resultsBody) {

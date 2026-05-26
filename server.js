@@ -102,6 +102,7 @@ app.post("/payroll/process", upload.single("payrollFile"), payrollController.pro
 app.get("/payroll/workspace/:id", payrollController.resultsWorkspace);
 app.get("/payroll/results/:id", payrollController.paginatedResults);
 app.get("/payroll/payslip/:id/:employeeIndex", payrollController.downloadPayslip);
+app.get("/payroll/schedule/:id", payrollController.downloadPayrollSchedule);
 app.get("/payroll/template", payrollController.downloadTemplate);
 
 app.get("/api/ads/next", adController.nextAd);

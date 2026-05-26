@@ -4,9 +4,10 @@ const ExcelJS = require("exceljs");
 const AdCampaign = require("../models/AdCampaign");
 const GlobalStats = require("../models/GlobalStats");
 const ProcessedPayroll = require("../models/ProcessedPayroll");
-const { generateA5PayslipBuffer } = require("../utils/docxGenerator");
+const { generateA5PayslipBuffer, generatePayrollScheduleBuffer } = require("../utils/docxGenerator");
 
-const employeeHeaders = ["employeeName", "nrcNumber", "baseSalary"];
+const requiredEmployeeHeaders = ["employeeName", "nrcNumber"];
+const salaryHeaders = ["basicPay", "baseSalary"];
 const nrcPattern = /^\d{6}\/\d{2}\/\d$/;
 
 function roundMoney(value) {
@@ -38,6 +39,12 @@ function activeAdvertQuery(placement) {
       { $or: [{ endsAt: null }, { endsAt: { $gte: now } }] }
     ]
   };
+}
+
+function safeFilenamePart(value, fallback = "Payroll") {
+  return String(value || fallback)
+    .replace(/[^a-z0-9]+/gi, "-")
+    .replace(/^-|-$/g, "");
 }
 
 function extractLineItems(row, prefix) {
@@ -126,7 +133,7 @@ function findEmployeeHeaderRow(sheet) {
     if (headerRowNumber) return;
 
     const values = row.values.slice(1).map((value) => textValue(value));
-    if (employeeHeaders.every((header) => values.includes(header))) {
+    if (requiredEmployeeHeaders.every((header) => values.includes(header)) && salaryHeaders.some((header) => values.includes(header))) {
       headerRowNumber = rowNumber;
     }
   });
@@ -135,7 +142,7 @@ function findEmployeeHeaderRow(sheet) {
 }
 
 function extractCorporateMetadata(sheet, headerRowNumber) {
-  const company = { name: "", address: "", email: "", phone: "" };
+  const company = { name: "", address: "", email: "", phone: "", paymentMethod: "Bank Transfer" };
   const keyMap = {
     "company legal name": "name",
     companyname: "name",
@@ -145,7 +152,9 @@ function extractCorporateMetadata(sheet, headerRowNumber) {
     email: "email",
     "phone number": "phone",
     phonenumber: "phone",
-    phone: "phone"
+    phone: "phone",
+    "payment method": "paymentMethod",
+    paymentmethod: "paymentMethod"
   };
 
   for (let rowNumber = 1; rowNumber < headerRowNumber; rowNumber += 1) {
@@ -164,10 +173,10 @@ function extractCorporateMetadata(sheet, headerRowNumber) {
 
 function parseEmployeeRows(sheet, headerRowNumber, company) {
   const headers = sheet.getRow(headerRowNumber).values.slice(1).map((value) => textValue(value));
-  const missingColumns = employeeHeaders.filter((header) => !headers.includes(header));
+  const missingColumns = requiredEmployeeHeaders.filter((header) => !headers.includes(header));
 
-  if (missingColumns.length) {
-    throw new Error(`Spreadsheet must include employee columns: ${employeeHeaders.join(", ")}.`);
+  if (missingColumns.length || !salaryHeaders.some((header) => headers.includes(header))) {
+    throw new Error("Spreadsheet must include employeeName, nrcNumber, and basicPay columns.");
   }
 
   const payslipsData = [];
@@ -184,7 +193,7 @@ function parseEmployeeRows(sheet, headerRowNumber, company) {
 
     const employeeName = textValue(row.employeeName);
     const nrcNumber = textValue(row.nrcNumber);
-    const baseSalary = numberValue(row.baseSalary);
+    const baseSalary = numberValue(row.basicPay || row.baseSalary);
 
     if (!employeeName || !nrcPattern.test(nrcNumber) || baseSalary <= 0) {
       throw new Error(`Invalid employee values on row ${rowNumber}. NRC must match xxxxxx/xx/x.`);
@@ -242,6 +251,7 @@ async function processPayroll(req, res, next) {
     }
 
     const { company, payslipsData } = await parsePayrollUpload(req.file);
+    company.paymentMethod = company.paymentMethod || textValue(req.body.paymentMethod) || "Bank Transfer";
     const processedPayroll = await ProcessedPayroll.create({
       companyName: company.name,
       company,
@@ -358,9 +368,9 @@ async function downloadPayslip(req, res, next) {
     payroll.markModified("payslipsData");
     await payroll.save();
 
-    const safeName = employee.employeeName.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
-    const safePeriod = (employee.payrollPeriod || "current-period").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
-    const filename = `${safeName}-${safePeriod}-KATUMBAPAY-Payslip.docx`;
+    const safeName = safeFilenamePart(employee.employeeName, "Employee");
+    const safePeriod = safeFilenamePart(employee.payrollPeriod || "Current Period", "Current-Period");
+    const filename = `${safeName}-${safePeriod}-Payslip.docx`;
 
     res.setHeader("Content-Disposition", `attachment; filename=${filename}`);
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
@@ -370,22 +380,47 @@ async function downloadPayslip(req, res, next) {
   }
 }
 
-async function downloadTemplate(_req, res, next) {
+async function downloadPayrollSchedule(req, res, next) {
   try {
+    const payroll = await ProcessedPayroll.findById(req.params.id);
+
+    if (!payroll) {
+      res.status(404).json({ error: "Payroll schedule was not found." });
+      return;
+    }
+
+    const buffer = await generatePayrollScheduleBuffer(payroll.company, payroll.payslipsData);
+    const period = payroll.payslipsData[0]?.payrollPeriod || "Current Period";
+    const safeCompany = safeFilenamePart(payroll.companyName, "Company");
+    const safePeriod = safeFilenamePart(period, "Current-Period");
+    const filename = `${safeCompany}-${safePeriod}-Payroll-Schedule.docx`;
+
+    res.setHeader("Content-Disposition", `attachment; filename=${filename}`);
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    res.send(buffer);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function downloadTemplate(req, res, next) {
+  try {
+    const selectedPaymentMethod = textValue(req.query.paymentMethod) || "Bank Transfer";
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet("Payroll Matrix");
 
     worksheet.addRow(["KATUMBAPAY PAYROLL MASTER TEMPLATE"]);
-    worksheet.addRow(["Complete the company profile below, then enter employee payroll records from row 8."]);
-    worksheet.addRow(["Company Legal Name", "Katumba Holdings Ltd"]);
+    worksheet.addRow(["Complete the company profile below, then enter employee payroll records from row 9."]);
+    worksheet.addRow(["Company Legal Name", "Frontline Softwares Limited"]);
     worksheet.addRow(["Physical Typing Address", "Plot 1234, Lusaka"]);
-    worksheet.addRow(["Email", "payroll@example.com"]);
+    worksheet.addRow(["Email", "fsmaindesk@gmail.com"]);
     worksheet.addRow(["Phone Number", "+260 977 000 000"]);
+    worksheet.addRow(["Payment Method", selectedPaymentMethod]);
     worksheet.addRow([]);
     worksheet.addRow([
       "employeeName",
       "nrcNumber",
-      "baseSalary",
+      "basicPay",
       "payrollPeriod",
       "leaveDaysAccrued",
       "allowance1Label",
@@ -402,39 +437,39 @@ async function downloadTemplate(_req, res, next) {
       "deduction3"
     ]);
     worksheet.addRow([
-      "Example Employee",
+      "Samuel Katumba",
       "123456/78/9",
-      8500,
-      "May 2026",
-      4,
+      15000,
+      "May-26",
+      12,
+      "Meals",
+      2000,
       "Transport",
-      650,
-      "Christmas",
-      0,
-      "",
-      0,
+      2500,
+      "Reasearch",
+      5000,
       "Izwe Loan",
-      500,
-      "Other",
-      0,
-      "",
-      0
+      2500,
+      "Tithe",
+      1500,
+      "Club",
+      800
     ]);
     worksheet.mergeCells("A1:Q1");
     worksheet.mergeCells("A2:Q2");
     worksheet.getCell("A1").font = { bold: true, color: { argb: "FFFFFFFF" }, size: 16 };
-    worksheet.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F0A2E" } };
+    worksheet.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF170B3B" } };
     worksheet.getCell("A1").alignment = { horizontal: "center" };
     worksheet.getCell("A2").font = { italic: true, color: { argb: "FF64748B" } };
     worksheet.getCell("A2").alignment = { horizontal: "center" };
-    ["A3", "A4", "A5", "A6"].forEach((cell) => {
-      worksheet.getCell(cell).font = { bold: true, color: { argb: "FF312E81" } };
-      worksheet.getCell(cell).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEEF2FF" } };
+    ["A3", "A4", "A5", "A6", "A7"].forEach((cell) => {
+      worksheet.getCell(cell).font = { bold: true, color: { argb: "FF9A3412" } };
+      worksheet.getCell(cell).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFEDD5" } };
     });
-    worksheet.getRow(8).font = { bold: true, color: { argb: "FFFFFFFF" } };
-    worksheet.getRow(8).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F766E" } };
-    worksheet.getRow(9).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFECFDF5" } };
-    worksheet.views = [{ state: "frozen", ySplit: 8 }];
+    worksheet.getRow(9).font = { bold: true, color: { argb: "FFFFFFFF" } };
+    worksheet.getRow(9).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEA580C" } };
+    worksheet.getRow(10).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFF7ED" } };
+    worksheet.views = [{ state: "frozen", ySplit: 9 }];
     worksheet.columns.forEach((column) => {
       column.width = 20;
     });
@@ -462,6 +497,7 @@ async function downloadTemplate(_req, res, next) {
 
 module.exports = {
   downloadPayslip,
+  downloadPayrollSchedule,
   downloadTemplate,
   paginatedResults,
   processPayroll,

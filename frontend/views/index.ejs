@@ -6,7 +6,7 @@
   <title>KATUMBAPAY | Payroll Processing Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/public/css/main.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
@@ -25,7 +25,7 @@
       <div class="hero-copy">
         <p class="eyebrow">Zambia's Free Payroll Management System</p>
         <h1>Enjoy professional, accurate, and controlled payroll processing in Zambia.</h1>
-        <p>Upload one Excel file, complete the form, and wait while our system generates polished employee-ready payslips with confidence.</p>
+        <p>Upload one completed Excel file, and wait just 60 seconds while our system generates polished employee-ready payslips with confidence.</p>
       </div>
       <div class="banner-metrics" aria-label="Platform processing statistics">
         <div>
@@ -44,8 +44,18 @@
       <h2 class="process-pill">Upload payroll records, complete the form, and wait for 60 seconds while processing, then download individual A5 payslips.</h2>
       <p class="panel-copy">Use the master layout file with corporate metadata, NRC numbers, allowances, and deductions. Blank or zero-value line items are ignored.</p>
 
+      <label class="payment-method-field">
+        Default Payment Method
+        <select id="paymentMethod" name="paymentMethod">
+          <option value="Bank Transfer">Bank Transfer</option>
+          <option value="Mobile Money">Mobile Money</option>
+          <option value="Cash">Cash</option>
+          <option value="Cheque">Cheque</option>
+        </select>
+      </label>
+
       <div class="action-row">
-        <a class="secondary-button" href="/payroll/template">Download Layout Master</a>
+        <a id="templateDownloadLink" class="secondary-button" href="/payroll/template?paymentMethod=Bank%20Transfer">Download Layout Master</a>
         <label class="upload-zone" for="payrollFile">
           <span>Upload Payroll Spreadsheet</span>
           <input id="payrollFile" name="payrollFile" type="file" accept=".xlsx,.csv">
