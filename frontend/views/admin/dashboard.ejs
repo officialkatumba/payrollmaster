@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | KATUMBAPAY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/public/css/main.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="admin-body">
+  <nav class="result-nav admin-top-nav" aria-label="Admin navigation">
+    <a class="brand-link" href="/admin/dashboard">KATUMBAPAY</a>
+    <div class="nav-links">
+      <a href="/">Public Site</a>
+      <a href="/about">About</a>
+      <a href="https://wa.me/260966658181" target="_blank" rel="noopener">Contact</a>
+      <form method="post" action="/admin/logout" class="nav-logout-form">
+        <button type="submit">Logout</button>
+      </form>
+    </div>
+  </nav>
+
+  <main class="admin-dashboard-shell">
+    <section class="admin-dashboard-container">
+      <header class="admin-compact-header">
+        <div>
+          <p class="eyebrow">Control Room</p>
+          <h1>Admin Dashboard</h1>
+          <div class="admin-badges">
+            <span><%= adminUser.role.replace("_", " ") %></span>
+            <span><%= new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) %></span>
+          </div>
+        </div>
+        <p>Welcome back, <strong><%= adminUser.email %></strong></p>
+      </header>
+
+      <section class="admin-summary-card">
+        <div>
+          <span><%= activeSessions %></span>
+          <small>Active Sessions</small>
+        </div>
+        <div>
+          <span><%= averageStayMinutes %></span>
+          <small>Avg Stay Minutes</small>
+        </div>
+        <div>
+          <span><%= processedRunCount.toLocaleString() %></span>
+          <small>Total Operations</small>
+        </div>
+        <div>
+          <span><%= activeCampaignCount.toLocaleString() %></span>
+          <small>Active Adverts</small>
+        </div>
+        <div>
+          <span><%= sponsorStarts.toLocaleString() %></span>
+          <small>Ad Starts</small>
+        </div>
+        <div>
+          <span><%= adClicks.toLocaleString() %></span>
+          <small>Banner Clicks</small>
+        </div>
+      </section>
+
+      <section class="admin-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Advert Placement Manager</p>
+            <h2>Load Sponsor Videos And Result Page Banners</h2>
+          </div>
+          <span class="role-note"><%= adminUser.role === "viewer" ? "Read only access" : "Manager access enabled" %></span>
+        </div>
+
+        <div class="placement-guide">
+          <article>
+            <strong>1. First 30-second lock video</strong>
+            <span>Choose placement: Lock Screen Video 1. Use a direct video URL or hosted media link.</span>
+          </article>
+          <article>
+            <strong>2. Second 30-second lock video</strong>
+            <span>Choose placement: Lock Screen Video 2. This plays after the first sponsor message.</span>
+          </article>
+          <article>
+            <strong>3. Left result banner</strong>
+            <span>Choose placement: Result Page Left Banner. Use image artwork and an optional click link.</span>
+          </article>
+          <article>
+            <strong>4. Right result banner</strong>
+            <span>Choose placement: Result Page Right Banner. This fills the right sponsor rail.</span>
+          </article>
+        </div>
+
+        <form method="post" action="/admin/campaigns" class="admin-ad-form">
+          <label>
+            Placement
+            <select name="placement" required>
+              <option value="lock_message_1">Lock Screen Video 1</option>
+              <option value="lock_message_2">Lock Screen Video 2</option>
+              <option value="result_left_banner">Result Page Left Banner</option>
+              <option value="result_right_banner">Result Page Right Banner</option>
+            </select>
+          </label>
+          <label>
+            Media Type
+            <select name="mediaType" required>
+              <option value="video">Video</option>
+              <option value="image">Image Banner</option>
+              <option value="text">Text Only</option>
+            </select>
+          </label>
+          <label>
+            Client Name
+            <input name="clientName" type="text" placeholder="Sponsor company" required>
+          </label>
+          <label>
+            Title
+            <input name="title" type="text" placeholder="Advert headline">
+          </label>
+          <label class="wide-field">
+            Message
+            <textarea name="body" rows="3" placeholder="Short sponsor message shown on screen"></textarea>
+          </label>
+          <label>
+            Media URL
+            <input name="videoUrl" type="url" placeholder="YouTube, image, or direct video URL">
+          </label>
+          <label>
+            Click URL
+            <input name="targetUrl" type="url" placeholder="https://...">
+          </label>
+          <label>
+            Duration
+            <input name="duration" type="number" min="30" max="60" value="30" required>
+          </label>
+          <label>
+            Campaign Starts
+            <input name="startsAt" type="datetime-local">
+          </label>
+          <label>
+            Campaign Ends
+            <input name="endsAt" type="datetime-local">
+          </label>
+          <label class="toggle-field">
+            <input name="isActive" type="checkbox" checked>
+            Active advert
+          </label>
+          <button type="submit" <%= adminUser.role === "viewer" ? "disabled" : "" %>>Save Advert Placement</button>
+        </form>
+      </section>
+
+      <section class="admin-grid-two">
+        <form method="post" action="/admin/stats" class="admin-panel admin-settings-form">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">System Proof</p>
+              <h2>Global Counters</h2>
+            </div>
+          </div>
+          <label>
+            Companies Served
+            <input name="totalCompaniesServed" type="number" min="0" value="<%= stats.totalCompaniesServed %>" required>
+          </label>
+          <label>
+            Payslips Processed
+            <input name="totalPayslipsProcessed" type="number" min="0" value="<%= stats.totalPayslipsProcessed %>" required>
+          </label>
+          <button type="submit" <%= adminUser.role === "viewer" ? "disabled" : "" %>>Update Counters</button>
+        </form>
+
+        <section class="admin-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Revenue Console</p>
+              <h2>Performance</h2>
+            </div>
+          </div>
+          <div class="mini-metric-list">
+            <span><strong><%= sponsorCompletes.toLocaleString() %></strong> completed sponsor views</span>
+            <span><strong><%= stats.totalCompaniesServed.toLocaleString() %></strong> companies served</span>
+            <span><strong><%= stats.totalPayslipsProcessed.toLocaleString() %></strong> payslips processed</span>
+          </div>
+        </section>
+      </section>
+
+      <details class="admin-fold">
+        <summary>
+          <span>Active Campaign Analytics</span>
+          <small><%= campaigns.length.toLocaleString() %> records</small>
+        </summary>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Placement</th>
+                <th>Client</th>
+                <th>Status</th>
+                <th>Schedule</th>
+                <th>Starts</th>
+                <th>Completes</th>
+                <th>Clicks</th>
+                <th>Tracking Link</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% campaigns.forEach((campaign) => { %>
+                <tr>
+                  <td><%= placementLabels[campaign.placement] || "General Advert" %></td>
+                  <td><%= campaign.clientName %></td>
+                  <td><%= campaign.isActive ? "Active" : "Paused" %></td>
+                  <td>
+                    <%= campaign.startsAt ? new Date(campaign.startsAt).toLocaleDateString() : "Now" %>
+                    -
+                    <%= campaign.endsAt ? new Date(campaign.endsAt).toLocaleDateString() : "Open" %>
+                  </td>
+                  <td><%= campaign.totalImpressions.toLocaleString() %></td>
+                  <td><%= campaign.completedViews.toLocaleString() %></td>
+                  <td><%= (campaign.totalClicks || 0).toLocaleString() %></td>
+                  <td><button class="copy-button" type="button" data-id="<%= campaign._id %>">Copy</button></td>
+                </tr>
+              <% }) %>
+              <% if (!campaigns.length) { %>
+                <tr><td colspan="8">No campaigns initialized yet.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="admin-fold">
+        <summary>
+          <span>Auditable Processed Payroll Records</span>
+          <small><%= processedRuns.length.toLocaleString() %> recent records</small>
+        </summary>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Company Name</th>
+                <th>Date Submitted</th>
+                <th>Total Employees</th>
+                <th>Storage Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% processedRuns.forEach((run) => { %>
+                <tr>
+                  <td><%= run.companyName %></td>
+                  <td><%= new Date(run.createdAt).toLocaleString() %></td>
+                  <td><%= run.totalEmployees.toLocaleString() %></td>
+                  <td>
+                    <a class="inspect-link" href="/payroll/results/<%= run._id %>?page=1&limit=5" target="_blank">Inspect</a>
+                    <% if (adminUser.role === "super_admin") { %>
+                      <form method="post" action="/admin/payroll/<%= run._id %>/delete" class="inline-form processed-delete-form">
+                        <button class="danger-button" type="submit">Clear</button>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+              <% if (!processedRuns.length) { %>
+                <tr><td colspan="4">No processed payroll records yet.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="admin-fold">
+        <summary>
+          <span>Recent Audit Trail</span>
+          <small><%= auditLogs.length.toLocaleString() %> events</small>
+        </summary>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Admin</th>
+                <th>Role</th>
+                <th>Action</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% auditLogs.forEach((entry) => { %>
+                <tr>
+                  <td><%= new Date(entry.createdAt).toLocaleString() %></td>
+                  <td><%= entry.actor?.name || "System" %></td>
+                  <td><%= (entry.actor?.role || "system").replace("_", " ") %></td>
+                  <td><%= entry.action %></td>
+                  <td><%= entry.summary %></td>
+                </tr>
+              <% }) %>
+              <% if (!auditLogs.length) { %>
+                <tr><td colspan="5">No admin activity has been recorded yet.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="result-footer admin-footer">
+    <span>KATUMBAPAY administration workspace</span>
+    <span>&copy; <%= new Date().getFullYear() %> KATUMBAPAY. All rights reserved.</span>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".copy-button").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const link = `${window.location.origin}/advertiser/stats/${button.dataset.id}`;
+        await navigator.clipboard.writeText(link);
+        Swal.fire({ icon: "success", title: "Tracking link copied", text: link, timer: 1800, showConfirmButton: false });
+      });
+    });
+
+    document.querySelectorAll(".processed-delete-form").forEach((form) => {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const result = await Swal.fire({
+          icon: "warning",
+          title: "Clear processed record?",
+          text: "This removes the stored payroll run from admin audit storage.",
+          showCancelButton: true,
+          confirmButtonText: "Clear",
+          confirmButtonColor: "#991b1b"
+        });
+
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

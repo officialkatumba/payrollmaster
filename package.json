@@ -1,0 +1,26 @@
+{
+  "name": "katumbapay-v2",
+  "version": "1.0.0",
+  "description": "Zero-login corporate payroll processing engine for Zambia with EJS, MongoDB, DOCX payslips, and ad monetization.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "node --check server.js && node --check backend/config/db.js && node --check backend/config/passport.js && node --check backend/controllers/adminController.js && node --check backend/controllers/adController.js && node --check backend/controllers/payrollController.js && node --check backend/middleware/auth.js && node --check backend/models/AdminUser.js && node --check backend/models/AdCampaign.js && node --check backend/models/AuditLog.js && node --check backend/models/GlobalStats.js && node --check backend/models/ProcessedPayroll.js && node --check backend/seed/adminUsers.js && node --check backend/utils/auditLogger.js && node --check backend/utils/docxGenerator.js",
+    "seed": "node backend/seed/adminUsers.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "connect-mongo": "^5.1.0",
+    "docx": "^9.7.0",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "exceljs": "^3.4.0",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "mongoose": "^8.9.5",
+    "multer": "^2.1.1",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0"
+  }
+}

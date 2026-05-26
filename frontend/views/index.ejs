@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KATUMBAPAY | Payroll Processing Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/public/css/main.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+  <nav class="result-nav home-nav" aria-label="Primary navigation">
+    <a class="brand-link" href="/">KATUMBAPAY</a>
+    <div class="nav-links">
+      <a href="/about">About</a>
+      <a href="https://wa.me/260966658181" target="_blank" rel="noopener">Contact</a>
+      <a href="/admin/login">Admin</a>
+    </div>
+  </nav>
+
+  <main class="landing-shell">
+    <section class="home-hero-banner">
+      <div class="hero-copy">
+        <p class="eyebrow">Zambia's Free Payroll Management System</p>
+        <h1>Enjoy professional, accurate, and controlled payroll processing in Zambia.</h1>
+        <p>Upload one Excel file, complete the form, and wait while our system generates polished employee-ready payslips with confidence.</p>
+      </div>
+      <div class="banner-metrics" aria-label="Platform processing statistics">
+        <div>
+          <span><%= stats.totalCompaniesServed.toLocaleString() %></span>
+          <small>Companies Served</small>
+        </div>
+        <div>
+          <span><%= stats.totalPayslipsProcessed.toLocaleString() %></span>
+          <small>Payslips Processed</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="operations-panel" id="workspace">
+      <p class="eyebrow">DOCX Payroll Engine</p>
+      <h2 class="process-pill">Upload payroll records, complete the form, and wait for 60 seconds while processing, then download individual A5 payslips.</h2>
+      <p class="panel-copy">Use the master layout file with corporate metadata, NRC numbers, allowances, and deductions. Blank or zero-value line items are ignored.</p>
+
+      <div class="action-row">
+        <a class="secondary-button" href="/payroll/template">Download Layout Master</a>
+        <label class="upload-zone" for="payrollFile">
+          <span>Upload Payroll Spreadsheet</span>
+          <input id="payrollFile" name="payrollFile" type="file" accept=".xlsx,.csv">
+        </label>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="result-footer">
+    <span>KATUMBAPAY payroll processing workspace</span>
+    <span>&copy; <%= new Date().getFullYear() %> KATUMBAPAY. All rights reserved.</span>
+  </footer>
+
+  <div id="theaterOverlay" class="theater-overlay" aria-hidden="true">
+    <div class="theater-stage">
+      <div class="theater-copy">
+        <p class="eyebrow">Sponsor Theater</p>
+        <h2 id="adClientName">We are processing your payroll</h2>
+        <h2 class="theater-warning">&#9888; Do not refresh. Enjoy 60 seconds messages from our sponsors.</h2>
+      </div>
+      <div class="timer-badge" aria-live="polite">
+        <span id="countdownText">60s</span>
+      </div>
+      <div id="adTransition" class="ad-transition" aria-hidden="true">
+        <span>Next sponsor message</span>
+      </div>
+      <video id="adVideo" playsinline muted loop></video>
+      <div class="fallback-ad" id="fallbackAd">
+        <div class="sponsor-grid">
+          <article class="sponsor-card is-active" data-sponsor-card>
+            <span>Sponsored Message 1</span>
+            <h3>Advertiser Video Placeholder</h3>
+            <p>30 seconds of premium sponsor visibility while payroll is processed.</p>
+          </article>
+          <article class="sponsor-card" data-sponsor-card>
+            <span>Sponsored Message 2</span>
+            <h3>Artwork Slideshow Placeholder</h3>
+            <p>Second 30-second sponsor placement for rotating brand artwork or video.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/public/js/client.js"></script>
+</body>
+</html>

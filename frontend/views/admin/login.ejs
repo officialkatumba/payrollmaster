@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KATUMBAPAY Admin Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/public/css/main.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="admin-body">
+  <nav class="result-nav" aria-label="Primary navigation">
+    <a class="brand-link" href="/">KATUMBAPAY</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="https://wa.me/260966658181" target="_blank" rel="noopener">Contact</a>
+    </div>
+  </nav>
+
+  <main class="login-shell">
+    <section class="login-panel">
+      <p class="eyebrow">Administration Terminal</p>
+      <h1>Secure Sign In</h1>
+      <form method="post" action="/admin/login" class="stack-form">
+        <label>
+          Username or Email
+          <input name="username" type="text" autocomplete="username" required>
+        </label>
+        <label>
+          Password
+          <span class="password-field">
+            <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+            <button id="togglePassword" type="button" aria-label="Show password">◉</button>
+          </span>
+        </label>
+        <a class="forgot-link" href="https://wa.me/260966658181?text=I%20need%20help%20resetting%20my%20KATUMBAPAY%20admin%20password" target="_blank" rel="noopener">Forgot password?</a>
+        <button type="submit">Enter Dashboard</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="result-footer">
+    <span>KATUMBAPAY administration</span>
+    <span>&copy; <%= new Date().getFullYear() %> KATUMBAPAY. All rights reserved.</span>
+  </footer>
+
+  <script>
+    const passwordInput = document.getElementById("adminPassword");
+    const togglePassword = document.getElementById("togglePassword");
+
+    togglePassword.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePassword.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+  </script>
+  <% if (error) { %>
+    <script>
+      Swal.fire({ icon: "error", title: "Access denied", text: "<%= error %>" });
+    </script>
+  <% } %>
+</body>
+</html>

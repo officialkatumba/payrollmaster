@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= companyName %> Payroll Results | <%= payrollPeriod %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/public/css/main.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body data-payroll-id="<%= payrollId %>" class="results-body">
+  <nav class="result-nav" aria-label="Primary navigation">
+    <a class="brand-link" href="/">KATUMBAPAY</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="https://wa.me/260966658181" target="_blank" rel="noopener">Contact</a>
+    </div>
+  </nav>
+
+  <main class="result-page-shell">
+    <aside class="display-ad result-rail" data-ad-id="<%= resultAds.left?._id || '' %>">
+      <% if (resultAds.left) { %>
+        <span><%= resultAds.left.clientName %></span>
+        <strong><%= resultAds.left.title || "Corporate Sponsor" %></strong>
+        <p><%= resultAds.left.body || "Sponsored payroll workspace placement." %></p>
+        <% if (resultAds.left.videoUrl) { %>
+          <img src="<%= resultAds.left.videoUrl %>" alt="<%= resultAds.left.clientName %> advert">
+        <% } %>
+        <% if (resultAds.left.targetUrl) { %>
+          <a href="<%= resultAds.left.targetUrl %>" target="_blank" rel="noopener" data-ad-click="<%= resultAds.left._id %>">Open</a>
+        <% } %>
+      <% } else { %>
+        Corporate sponsor display
+      <% } %>
+    </aside>
+
+    <section class="result-center">
+      <header class="result-header">
+        <div>
+          <p class="eyebrow">Processed Payroll Workspace</p>
+          <h1><%= companyName %> Payroll Results for <%= payrollPeriod %></h1>
+          <span class="employee-count-pill"><%= employeeLabel %></span>
+        </div>
+      </header>
+
+      <div class="results-module full-results-module">
+        <section class="instruction-banner">
+          <strong>Download each payslip and send it to the employee.</strong>
+          <span>Use the page controls to move through every employee until all payslips are downloaded. Downloaded files include the employee name and payroll month for easy printing or sharing.</span>
+          <span class="warning-note">&#9888; If anything goes wrong or you lose the results page, simply re-upload the Excel file and KATUMBAPAY will regenerate the payslips again.</span>
+        </section>
+
+        <div class="table-scroll">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Name</th>
+                <th>NRC Number</th>
+                <th>Net Salary</th>
+                <th class="action-heading">
+                  <span>Action</span>
+                  <label>
+                    Rows
+                    <select id="pageSize">
+                      <option value="5">5</option>
+                      <option value="10">10</option>
+                      <option value="20">20</option>
+                    </select>
+                  </label>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination-bar">
+          <button id="prevPage" type="button" hidden disabled>Previous</button>
+          <span id="pageStatus">Page 1 of 1</span>
+          <button id="nextPage" type="button">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="display-ad result-rail accent" data-ad-id="<%= resultAds.right?._id || '' %>">
+      <% if (resultAds.right) { %>
+        <span><%= resultAds.right.clientName %></span>
+        <strong><%= resultAds.right.title || "Payroll Partner" %></strong>
+        <p><%= resultAds.right.body || "Sponsored payroll workspace placement." %></p>
+        <% if (resultAds.right.videoUrl) { %>
+          <img src="<%= resultAds.right.videoUrl %>" alt="<%= resultAds.right.clientName %> advert">
+        <% } %>
+        <% if (resultAds.right.targetUrl) { %>
+          <a href="<%= resultAds.right.targetUrl %>" target="_blank" rel="noopener" data-ad-click="<%= resultAds.right._id %>">Open</a>
+        <% } %>
+      <% } else { %>
+        Payroll partner display
+      <% } %>
+    </aside>
+  </main>
+
+  <footer class="result-footer">
+    <span><%= companyName %> payroll workspace</span>
+    <span>&copy; <%= new Date().getFullYear() %> KATUMBAPAY. All rights reserved.</span>
+  </footer>
+
+  <script src="/public/js/client.js"></script>
+</body>
+</html>
